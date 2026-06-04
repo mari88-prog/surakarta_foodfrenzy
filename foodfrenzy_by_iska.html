@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solo Healthy Food Frenzy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Plus+Jakarta+Sans:wght@300..800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #1e1b18;
+            background-image: radial-gradient(#2d241e 1px, transparent 1px), radial-gradient(#2d241e 1px, #1e1b18 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+        .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Custom batik border style */
+        .batik-pattern {
+            background-color: #8B4513;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,215,0,0.1) 35px, rgba(255,215,0,0.1) 70px);
+        }
+        canvas {
+            image-rendering: pixelated;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden text-white">
+
+    
+    <!-- HEADER -->
+    <header class="batik-pattern border-b-4 border-yellow-500 py-3 px-4 shadow-lg">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🥗</span>
+                <div>
+                    <h1 class="font-game text-2xl md:text-3xl text-yellow-400 tracking-wide drop-shadow">SOLO FOOD FRENZY</h1>
+                    <p class="text-xs text-yellow-200/80 uppercase font-semibold tracking-widest">Healthy Culinary Quest</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="btn-tutorial" class="bg-yellow-600 hover:bg-yellow-500 text-white font-semibold py-1 px-3 rounded-lg text-sm transition-all border border-yellow-400">
+                    <i class="fas fa-question-circle mr-1"></i> How to Play
+                </button>
+                <div class="bg-black/40 px-3 py-1 rounded-full text-sm font-semibold border border-green-500 text-green-400">
+                    <i class="fas fa-heartbeat mr-1 animate-pulse"></i> Solo Market Adventure
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN GAME CONTAINER -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 flex flex-col lg:flex-row gap-6 items-stretch">
+        
+        <!-- LEFT PANEL: HUD & Active Quests -->
+        <div class="w-full lg:w-1/4 flex flex-col gap-4">
+            <!-- SCORE & HEALTH BOARD -->
+            <div class="bg-stone-900/95 border-2 border-amber-800 rounded-2xl p-4 shadow-xl flex flex-col gap-3">
+                <h3 class="font-game text-lg text-amber-400 border-b border-stone-800 pb-2"><i class="fas fa-trophy mr-2"></i>Status Board</h3>
+                
+                <div class="flex justify-between items-center bg-black/30 p-2.5 rounded-xl">
+                    <span class="text-sm font-medium text-stone-300">Health Points (HP)</span>
+                    <span id="hud-hp" class="font-game text-xl text-emerald-400">100</span>
+                </div>
+                <!-- HP Bar -->
+                <div class="w-full bg-stone-800 h-3 rounded-full overflow-hidden">
+                    <div id="hp-bar" class="bg-gradient-to-r from-red-500 via-yellow-500 to-emerald-500 h-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mt-1">
+                    <div class="bg-black/30 p-2 rounded-xl text-center">
+                        <span class="text-xs text-stone-400 block">Score</span>
+                        <span id="hud-score" class="font-game text-xl text-yellow-400">0</span>
+                    </div>
+                    <div class="bg-black/30 p-2 rounded-xl text-center">
+                        <span class="text-xs text-stone-400 block">Time Left</span>
+                        <span id="hud-timer" class="font-game text-xl text-red-400">45s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVE RECIPE QUEST CARD -->
+            <div class="bg-stone-900/95 border-2 border-amber-800 rounded-2xl p-4 shadow-xl flex-grow flex flex-col">
+                <h3 class="font-game text-lg text-yellow-400 border-b border-stone-800 pb-2 flex justify-between items-center">
+                    <span><i class="fas fa-utensils mr-2"></i>Active Order</span>
+                    <span id="recipe-difficulty" class="text-xs px-2 py-0.5 rounded bg-green-900 text-green-300 font-sans">EASY</span>
+                </h3>
+                
+                <div id="active-recipe-box" class="mt-3 flex flex-col gap-3 flex-grow justify-center">
+                    <!-- Dynamic active recipe details will go here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTER PANEL: Game Canvas -->
+        <div class="w-full lg:w-3/4 flex flex-col gap-4">
+            <div class="relative bg-stone-950 border-4 border-amber-700 rounded-3xl overflow-hidden shadow-2xl flex-grow min-h-[450px] flex items-center justify-center">
+                
+                <!-- CANVAS -->
+                <canvas id="gameCanvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+
+                <!-- OVERLAYS (Start, Game Over, Pause) -->
+                <!-- START SCREEN -->
+                <div id="screen-start" class="absolute inset-0 bg-stone-950/95 flex flex-col items-center justify-center p-6 text-center z-10">
+                    <div class="max-w-md bg-stone-900 border-2 border-yellow-500/50 rounded-3xl p-8 shadow-2xl">
+                        <span class="text-6xl mb-4 block animate-bounce">👩‍🍳</span>
+                        <h2 class="font-game text-3xl text-yellow-400 mb-2">Pasar Gede Frenzy!</h2>
+                        <p class="text-sm text-stone-300 mb-6 leading-relaxed">
+                            Welcome to the busy markets of Solo! Collect the correct <span class="text-emerald-400 font-bold">healthy ingredients</span> falling through the air to complete local recipes. Avoid <span class="text-red-400 font-bold">unhealthy deep-fried traps</span>!
+                        </p>
+                        <div class="flex flex-col gap-2">
+                            <button id="btn-start-game" class="w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-stone-950 font-bold font-game text-lg py-3 px-6 rounded-2xl transition-all shadow-lg transform hover:scale-105">
+                                ENTER THE MARKET
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAUSE / GAME OVER SCREEN -->
+                <div id="screen-gameover" class="absolute inset-0 bg-stone-950/95 hidden flex flex-col items-center justify-center p-6 text-center z-10">
+                    <div class="max-w-md bg-stone-900 border-2 border-red-500/50 rounded-3xl p-8 shadow-2xl">
+                        <span id="gameover-emoji" class="text-6xl mb-4 block">🏆</span>
+                        <h2 id="gameover-title" class="font-game text-3xl text-yellow-400 mb-1">Quest Completed!</h2>
+                        <p id="gameover-rank" class="text-xs text-yellow-200/80 uppercase tracking-widest font-bold mb-4">Rank: Healthy Culinary King</p>
+                        
+                        <div class="bg-black/40 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-4">
+                            <div>
+                                <span class="text-xs text-stone-400 block">Final Score</span>
+                                <span id="gameover-score" class="font-game text-2xl text-yellow-400">0</span>
+                            </div>
+                            <div>
+                                <span class="text-xs text-stone-400 block">Recipes Completed</span>
+                                <span id="gameover-recipes" class="font-game text-2xl text-emerald-400">0</span>
+                            </div>
+                        </div>
+
+                        <p id="gameover-summary" class="text-sm text-stone-300 mb-6 leading-relaxed">
+                            Excellent choices! You managed to cook healthy delicacies across Solo without succumbing to the oily temptations.
+                        </p>
+
+                        <button id="btn-restart" class="w-full bg-yellow-500 hover:bg-yellow-400 text-stone-950 font-bold font-game text-lg py-3 px-6 rounded-2xl transition-all shadow-lg">
+                            PLAY AGAIN
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FLOATING FEEDBACK TOAST -->
+                <div id="feedback-toast" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/80 border border-yellow-500 text-yellow-400 px-4 py-2 rounded-full text-xs font-semibold opacity-0 transition-opacity duration-300 pointer-events-none z-20">
+                    Feedback Message
+                </div>
+            </div>
+            
+            <!-- HEALTHY TIDBITS FOOTER PANEL -->
+            <div class="bg-stone-900/60 border border-stone-800 rounded-2xl p-4 flex flex-col md:flex-row items-center gap-4">
+                <div class="bg-emerald-950 text-emerald-400 w-12 h-12 rounded-full flex items-center justify-center shrink-0">
+                    <i class="fas fa-lightbulb text-xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-emerald-400 text-sm">Did you know?</h4>
+                    <p id="health-tip" class="text-xs text-stone-300 leading-relaxed mt-0.5">
+                        Traditional Solo foods can be remarkably healthy if you pick options like Selat Solo (often called Solo's European Salad) over heavy deep-fried dishes.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- TUTORIAL MODAL -->
+    <div id="modal-tutorial" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50 transition-all">
+        <div class="bg-stone-900 border-2 border-amber-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+            <button id="btn-close-tutorial" class="absolute top-4 right-4 text-stone-400 hover:text-white text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 class="font-game text-2xl text-yellow-400 mb-4"><i class="fas fa-info-circle mr-2"></i>How to Play Solo Food Frenzy</h2>
+            
+            <div class="space-y-4 text-sm text-stone-300 overflow-y-auto max-h-[70vh] pr-2">
+                <div class="flex items-start gap-3">
+                    <span class="bg-amber-950 text-amber-400 px-2 py-1 rounded font-bold">1</span>
+                    <p>Check your <span class="text-yellow-400 font-semibold">Active Order</span> card on the left. It tells you which traditional Solo dish you are preparing and what ingredients it needs.</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="bg-amber-950 text-amber-400 px-2 py-1 rounded font-bold">2</span>
+                    <p>Ingredients are falling/bouncing inside the market canvas. <span class="text-emerald-400 font-semibold">Click or Tap</span> the ingredients shown in your recipe checklist to collect them.</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="bg-amber-950 text-amber-400 px-2 py-1 rounded font-bold">3</span>
+                    <p>Beware of <span class="text-red-400 font-semibold">Oily / Fatty Traps</span>! Clicking them will deduct HP and waste your precious time.</p>
+                </div>
+                
+                <div class="border-t border-stone-800 pt-3">
+                    <h4 class="font-game text-amber-400 mb-2">Healthy Ingredients to Find:</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🥩</span> <span>Lean Meat (Beef)</span></div>
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🥕</span> <span>Fresh Vegetables</span></div>
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🥚</span> <span>Boiled Egg</span></div>
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🥬</span> <span>Sweet Potato Leaves</span></div>
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🥜</span> <span>Peanut Sauce (Pecel)</span></div>
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🍮</span> <span>Soy Tofu Pudding</span></div>
+                    </div>
+                </div>
+
+                <div class="border-t border-stone-800 pt-3">
+                    <h4 class="font-game text-red-400 mb-2">Unhealthy Traps to Avoid!</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🧈</span> <span>Pure Fat (Sate Buntel wrapper)</span></div>
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🍟</span> <span>French Fries (Oily starch)</span></div>
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🍗</span> <span>Deep Fried Meat (Trans-fat)</span></div>
+                        <div class="flex items-center gap-2 bg-black/30 p-2 rounded-xl"><span>🍺</span> <span>Sugary Drinks (Sugar spike)</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="btn-tutorial-ok" class="mt-6 w-full bg-yellow-500 hover:bg-yellow-400 text-stone-950 font-bold font-game py-2 rounded-xl transition-all">
+                GOT IT!
+            </button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-stone-950 py-3 text-center border-t border-stone-900 text-xs text-stone-500">
+        <p>&copy; 2026 Solo Healthy Culinary Adventure. Made with 💚 in Surakarta.</p>
+    </footer>
+
+    <script>
+        // Web Audio Synthesizer to create local sounds without external files
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playCollect() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, this.ctx.currentTime); // A4
+                osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.15); // A5
+                
+                gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.15);
+            },
+            playError() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.2);
+                
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.2);
+            },
+            playLevelUp() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const playNote = (freq, start, duration) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.1, start);
+                    gain.gain.exponentialRampToValueAtTime(0.01, start + duration);
+                    osc.start(start);
+                    osc.stop(start + duration);
+                };
+                playNote(523.25, now, 0.1); // C5
+                playNote(659.25, now + 0.1, 0.1); // E5
+                playNote(783.99, now + 0.2, 0.15); // G5
+                playNote(1046.50, now + 0.35, 0.3); // C6
+            }
+        };
+    </script>
+
+    <script>
+        // Recipes Data
+        const RECIPES = [
+            {
+                id: "selat_solo",
+                name: "Selat Solo",
+                description: "Beef tenderloin with boiled egg, carrots, and light herbal broth.",
+                difficulty: "EASY",
+                bgGradient: "from-amber-950 to-orange-950",
+                ingredients: [
+                    { emoji: "🥩", label: "Lean Beef", key: "beef" },
+                    { emoji: "🥚", label: "Boiled Egg", key: "egg" },
+                    { emoji: "🥕", label: "Carrots", key: "carrot" }
+                ],
+                educationalFact: "Selat Solo is rich in lean proteins and fresh fibers. Since its broth is thin, it contains much less saturated fat than other rich beef stews!"
+            },
+            {
+                id: "nasi_pecel",
+                name: "Nasi Pecel Solo",
+                description: "Spiced peanut sauce drizzled over freshly boiled garden veggies.",
+                difficulty: "EASY",
+                bgGradient: "from-green-950 to-emerald-950",
+                ingredients: [
+                    { emoji: "🥬", label: "Greens/Spinach", key: "greens" },
+                    { emoji: "🥜", label: "Peanut Sauce", key: "peanuts" },
+                    { emoji: "🥚", label: "Boiled Egg", key: "egg" }
+                ],
+                educationalFact: "Pecel Solo provides abundant dietary fiber and plant proteins from peanuts and tempeh. Just avoid adding too much deep-fried crackers (Karak)!"
+            },
+            {
+                id: "tahok",
+                name: "Tahok Solo",
+                description: "Warm, silky soy pudding with a dynamic spicy ginger glaze.",
+                difficulty: "EASY",
+                bgGradient: "from-blue-950 to-slate-950",
+                ingredients: [
+                    { emoji: "🍮", label: "Soy Pudding", key: "soy" },
+                    { emoji: "🫚", label: "Ginger Syrup", key: "ginger" }
+                ],
+                educationalFact: "Tahok is a stellar protein source made of soybean curds, naturally low in fat. The hot ginger boost stimulates metabolic processes and immunity!"
+            },
+            {
+                id: "sup_matahari",
+                name: "Sup Matahari",
+                description: "A gorgeous blooming chicken omelet floating in vegetable soup.",
+                difficulty: "MEDIUM",
+                bgGradient: "from-yellow-950 to-amber-950",
+                ingredients: [
+                    { emoji: "🍄", label: "Wood Ear Mushroom", key: "mushroom" },
+                    { emoji: "🥕", label: "Carrots", key: "carrot" },
+                    { emoji: "🥚", label: "Egg Wrap", key: "egg" },
+                    { emoji: "🥩", label: "Chicken Mince", key: "beef" } // reusing beef key for chicken/meat proteins
+                ],
+                educationalFact: "Sup Matahari boasts wood-ear mushrooms (which lower cholesterol) and is completely steamed and boiled, maintaining absolute zero trans fat!"
+            },
+            {
+                id: "brambang_asem",
+                name: "Brambang Asem",
+                description: "Boiled sweet potato leaves alongside sweet tamarind-shallot dip.",
+                difficulty: "MEDIUM",
+                bgGradient: "from-red-950 to-stone-950",
+                ingredients: [
+                    { emoji: "🥬", label: "Sweet Potato Leaves", key: "greens" },
+                    { emoji: "🫚", label: "Tamarind Shallot", key: "ginger" } // reuse ginger/spices key
+                ],
+                educationalFact: "Brambang Asem utilizes sweet potato leaves which are jam-packed with Vitamin A, Calcium, and antioxidants to promote heart and eye health!"
+            }
+        ];
+
+        // Falling/Bouncing items configuration
+        const SPAWNABLE_ITEMS = [
+            // Healthy Items (Matching ingredients)
+            { emoji: "🥩", type: "healthy", key: "beef", name: "Lean Meat" },
+            { emoji: "🥚", type: "healthy", key: "egg", name: "Boiled Egg" },
+            { emoji: "🥕", type: "healthy", key: "carrot", name: "Carrot" },
+            { emoji: "🥬", type: "healthy", key: "greens", name: "Green Leaves" },
+            { emoji: "🥜", type: "healthy", key: "peanuts", name: "Peanuts" },
+            { emoji: "🍮", type: "healthy", key: "soy", name: "Soy Tofu" },
+            { emoji: "🫚", type: "healthy", key: "ginger", name: "Ginger/Spices" },
+            { emoji: "🍄", type: "healthy", key: "mushroom", name: "Mushroom" },
+            
+            // Unhealthy Traps (Clicking drops HP)
+            { emoji: "🧈", type: "unhealthy", key: "fat", name: "Visceral Fat (Sate Buntel Trap)", info: "Avoid! Visceral fat wraps raise bad LDL cholesterol instantly!" },
+            { emoji: "🍟", type: "unhealthy", key: "fries", name: "Oily Fries", info: "Avoid! Fried potato strips are full of trans fat and unnecessary starches." },
+            { emoji: "🍗", type: "unhealthy", key: "fried", name: "Deep Fried Sosis", info: "Avoid! Heavy frying strips away proteins and adds saturated oil burdens." },
+            { emoji: "🍺", type: "unhealthy", key: "soda", name: "Sugary Syrup Trap", info: "Avoid! High simple sugar blends trigger heavy glycemic spikes." }
+        ];
+
+        const HEALTH_TIDBITS = [
+            "Selat Solo, also known as Central Javanese salad, is healthier because it is cooked in watery stock rather than heavy coconut milk.",
+            "Substituting white rice with local root starches like potato (as in Selat) or cassava (as in Lenjongan) keeps you full longer.",
+            "Jamu herbal elixirs like Beras Kencur soothe digestion and mitigate joint aches naturally without chemical processing.",
+            "Always keep an eye on how street snacks are made: Steamed, baked, or boiled is always a victory over deep-fried!",
+            "Tengkleng Solo cooked with skimmed broth allows you to enjoy ancestral mutton proteins without excessive fats of standard gule!"
+        ];
+    </script>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let gameState = {
+            running: false,
+            score: 0,
+            hp: 100,
+            timeLeft: 45,
+            activeRecipe: null,
+            collectedIngredients: {}, // keeps track of count found in active recipe
+            items: [], // currently active items on screen
+            particles: [],
+            recipesCompleted: 0,
+            timerInterval: null,
+            lastSpawnTime: 0,
+            spawnInterval: 900, // ms
+            speedMultiplier: 1.0
+        };
+
+        // Handles Canvas Resizing cleanly
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Particle System for sweet visual bursts
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 5 + 3;
+                this.speedX = Math.random() * 6 - 3;
+                this.speedY = Math.random() * -5 - 2;
+                this.gravity = 0.2;
+                this.color = color;
+                this.alpha = 1.0;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.speedY += this.gravity;
+                this.alpha -= 0.02;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Floating/Moving Item Entity
+        class GameItem {
+            constructor() {
+                const config = SPAWNABLE_ITEMS[Math.floor(Math.random() * SPAWNABLE_ITEMS.length)];
+                this.emoji = config.emoji;
+                this.type = config.type;
+                this.key = config.key;
+                this.name = config.name;
+                this.info = config.info || "";
+                
+                // Spawn randomly along the top
+                this.x = Math.random() * (canvas.width - 60) + 30;
+                this.y = -30;
+                this.radius = 28;
+                
+                // Falling physics
+                this.speedY = (Math.random() * 1.5 + 1.0) * gameState.speedMultiplier;
+                // Add minor horizontal waver
+                this.speedX = (Math.random() * 2 - 1.0) * gameState.speedMultiplier;
+                this.wobbleSpeed = Math.random() * 0.05 + 0.02;
+                this.wobbleAmount = Math.random() * 8 + 4;
+                this.wobbleTracker = Math.random() * Math.PI;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = Math.random() * 0.02 - 0.01;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.wobbleTracker += this.wobbleSpeed;
+                this.x += Math.sin(this.wobbleTracker) * (this.wobbleAmount / 15) + this.speedX;
+                this.rotation += this.rotSpeed;
+
+                // Bounce off left/right bounds
+                if (this.x < this.radius || this.x > canvas.width - this.radius) {
+                    this.speedX = -this.speedX;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+
+                // Draw standard glow backing
+                ctx.beginPath();
+                ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                if (this.type === 'unhealthy') {
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.15)'; // red glow for fat
+                    ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
+                } else {
+                    // Check if active target
+                    const isNeeded = isIngredientNeeded(this.key);
+                    ctx.fillStyle = isNeeded ? 'rgba(52, 211, 153, 0.25)' : 'rgba(255, 255, 255, 0.08)';
+                    ctx.strokeStyle = isNeeded ? 'rgba(52, 211, 153, 0.6)' : 'rgba(255, 255, 255, 0.2)';
+                }
+                ctx.lineWidth = 2;
+                ctx.fill();
+                ctx.stroke();
+
+                // Draw Emoji
+                ctx.font = "32px serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(this.emoji, 0, 2);
+
+                ctx.restore();
+            }
+
+            isOffscreen() {
+                return this.y > canvas.height + this.radius;
+            }
+        }
+    </script>
+
+    <script>
+        // Check if ingredient key is part of current active recipe & still needed
+        function isIngredientNeeded(key) {
+            if (!gameState.activeRecipe) return false;
+            const ingredientInRecipe = gameState.activeRecipe.ingredients.some(ing => ing.key === key);
+            if (!ingredientInRecipe) return false;
+            
+            // Check if we already found it or still need it
+            return !gameState.collectedIngredients[key];
+        }
+
+        // Custom Trigger feedback text floating over canvas
+        function showFeedbackToast(msg, isBad = false) {
+            const toast = document.getElementById("feedback-toast");
+            toast.textContent = msg;
+            toast.className = `absolute bottom-6 left-1/2 transform -translate-x-1/2 px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-300 z-20 shadow-xl ${
+                isBad ? "bg-red-950 border-2 border-red-500 text-red-300 animate-shake" : "bg-emerald-950 border-2 border-emerald-500 text-emerald-300"
+            }`;
+            toast.style.opacity = "1";
+            setTimeout(() => {
+                toast.style.opacity = "0";
+            }, 2500);
+        }
+
+        // Handle Clicks/Taps inside the Canvas bounds
+        function handleInteraction(clickX, clickY) {
+            if (!gameState.running) return;
+
+            // Loop backwards to check top items first
+            for (let i = gameState.items.length - 1; i >= 0; i--) {
+                const item = gameState.items[i];
+                const dist = Math.hypot(clickX - item.x, clickY - item.y);
+                
+                if (dist <= item.radius + 10) {
+                    // Item Clicked! Remove from array
+                    gameState.items.splice(i, 1);
+                    
+                    // Trigger particles
+                    const color = item.type === 'unhealthy' ? '#ef4444' : '#10b981';
+                    for (let p = 0; p < 12; p++) {
+                        gameState.particles.push(new Particle(item.x, item.y, color));
+                    }
+
+                    if (item.type === 'healthy') {
+                        if (isIngredientNeeded(item.key)) {
+                            // Perfect Match
+                            gameState.collectedIngredients[item.key] = true;
+                            gameState.score += 25;
+                            gameState.timeLeft += 2; // minor time bonus
+                            AudioEngine.playCollect();
+                            
+                            showFeedbackToast(`Found ingredient: ${item.name}! (+25 pts)`);
+                            updateRecipeUI();
+                            checkRecipeCompletion();
+                        } else {
+                            // Correct ingredient but not for this recipe right now
+                            gameState.score += 5;
+                            AudioEngine.playCollect();
+                            showFeedbackToast(`Collected ${item.emoji} ${item.name} for extra pantry points! (+5 pts)`);
+                        }
+                    } else {
+                        // Unhealthy item clicked
+                        gameState.hp = Math.max(0, gameState.hp - 15);
+                        gameState.timeLeft = Math.max(0, gameState.timeLeft - 4); // time penalty
+                        AudioEngine.playError();
+                        
+                        showFeedbackToast(item.info || `Hit Oily Traps! (-15 HP)`, true);
+                        
+                        // Update health tip to educational tip matching the clicked trap
+                        if (item.info) {
+                            document.getElementById("health-tip").textContent = item.info;
+                        }
+                        
+                        updateHUD();
+                        if (gameState.hp <= 0) {
+                            endGame(false, "Out of Health!");
+                        }
+                    }
+                    break; // stop looking at further elements beneath this click
+                }
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            handleInteraction(x, y);
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if(e.touches.length > 0) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.touches[0].clientX - rect.left;
+                const y = e.touches[0].clientY - rect.top;
+                handleInteraction(x, y);
+                e.preventDefault(); // prevent zoom double tap
+            }
+        }, { passive: false });
+    </script>
+
+    <script>
+        // Pick new random active recipe
+        function selectNewRecipe() {
+            const index = Math.floor(Math.random() * RECIPES.length);
+            gameState.activeRecipe = RECIPES[index];
+            gameState.collectedIngredients = {};
+            
+            // Set up blank keys
+            gameState.activeRecipe.ingredients.forEach(ing => {
+                gameState.collectedIngredients[ing.key] = false;
+            });
+
+            // Refresh random tip to reflect this dish's fact
+            document.getElementById("health-tip").textContent = gameState.activeRecipe.educationalFact;
+
+            updateRecipeUI();
+        }
+
+        // Render current recipe checklists to Left Side Card
+        function updateRecipeUI() {
+            if (!gameState.activeRecipe) return;
+
+            const box = document.getElementById("active-recipe-box");
+            const difficultyBadge = document.getElementById("recipe-difficulty");
+            
+            difficultyBadge.textContent = gameState.activeRecipe.difficulty;
+            if (gameState.activeRecipe.difficulty === "EASY") {
+                difficultyBadge.className = "text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 font-sans border border-emerald-800";
+            } else {
+                difficultyBadge.className = "text-xs px-2 py-0.5 rounded bg-amber-950 text-amber-300 font-sans border border-amber-800";
+            }
+
+            let html = `
+                <div class="text-center p-3 rounded-2xl bg-gradient-to-br ${gameState.activeRecipe.bgGradient} border border-amber-500/20 shadow-inner">
+                    <span class="text-4xl block mb-1">🥘</span>
+                    <h4 class="font-game text-xl text-yellow-300">${gameState.activeRecipe.name}</h4>
+                    <p class="text-xs text-stone-300/90 mt-1">${gameState.activeRecipe.description}</p>
+                </div>
+                <div class="space-y-2 mt-2">
+                    <p class="text-xs text-stone-400 font-semibold tracking-wider uppercase mb-1">Checklist Ingredients:</p>
+            `;
+
+            gameState.activeRecipe.ingredients.forEach(ing => {
+                const completed = gameState.collectedIngredients[ing.key];
+                html += `
+                    <div class="flex justify-between items-center bg-black/40 p-2.5 rounded-xl border ${completed ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-stone-800'}">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">${ing.emoji}</span>
+                            <span class="text-sm ${completed ? 'line-through text-stone-500' : 'text-stone-200'}">${ing.label}</span>
+                        </div>
+                        <div>
+                            ${completed 
+                                ? '<span class="text-emerald-400 font-bold text-xs"><i class="fas fa-check-circle mr-1"></i>Found</span>' 
+                                : '<span class="text-stone-500 font-bold text-xs"><i class="fas fa-circle-notch animate-spin mr-1"></i>Search</span>'}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            box.innerHTML = html;
+        }
+
+        // Check if player completed active checklist recipe
+        function checkRecipeCompletion() {
+            const allCollected = gameState.activeRecipe.ingredients.every(ing => gameState.collectedIngredients[ing.key]);
+            if (allCollected) {
+                gameState.recipesCompleted++;
+                gameState.score += 150; // massive bonus
+                gameState.timeLeft += 8; // grant substantial time bonus
+                gameState.speedMultiplier += 0.08; // slightly raise speed for excitement
+                
+                AudioEngine.playLevelUp();
+                
+                showFeedbackToast(`Dish Completed: ${gameState.activeRecipe.name}! (+150 pts & Time Bonus!)`);
+                
+                // Select Next Quest
+                selectNewRecipe();
+                updateHUD();
+            }
+        }
+
+        // Synchronize values to HUD elements
+        function updateHUD() {
+            document.getElementById("hud-hp").textContent = gameState.hp;
+            document.getElementById("hud-score").textContent = gameState.score;
+            document.getElementById("hud-timer").textContent = `${gameState.timeLeft}s`;
+
+            const hpBar = document.getElementById("hp-bar");
+            hpBar.style.width = `${gameState.hp}%`;
+            
+            // Tint bar color
+            if (gameState.hp < 30) {
+                hpBar.className = "bg-red-500 h-full transition-all duration-300";
+            } else if (gameState.hp < 60) {
+                hpBar.className = "bg-amber-500 h-full transition-all duration-300";
+            } else {
+                hpBar.className = "bg-emerald-500 h-full transition-all duration-300";
+            }
+        }
+    </script>
+
+    <script>
+        // Start Game Init
+        function startGame() {
+            AudioEngine.init();
+            
+            gameState.running = true;
+            gameState.score = 0;
+            gameState.hp = 100;
+            gameState.timeLeft = 45;
+            gameState.recipesCompleted = 0;
+            gameState.items = [];
+            gameState.particles = [];
+            gameState.speedMultiplier = 1.0;
+            
+            document.getElementById("screen-start").style.display = "none";
+            document.getElementById("screen-gameover").style.display = "none";
+            
+            selectNewRecipe();
+            updateHUD();
+
+            // Setup 1s timer countdown
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(() => {
+                if (gameState.running) {
+                    gameState.timeLeft--;
+                    updateHUD();
+                    
+                    // Periodically change a generic tip
+                    if (gameState.timeLeft % 12 === 0) {
+                        const randomTip = HEALTH_TIDBITS[Math.floor(Math.random() * HEALTH_TIDBITS.length)];
+                        document.getElementById("health-tip").textContent = randomTip;
+                    }
+
+                    if (gameState.timeLeft <= 0) {
+                        endGame(true, "Time's up!");
+                    }
+                }
+            }, 1000);
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Game Over Execution
+        function endGame(timeUp = false, reason = "") {
+            gameState.running = false;
+            clearInterval(gameState.timerInterval);
+
+            // Calculate final ranks
+            let rank = "Beginner Chef";
+            let rankEmoji = "🥚";
+            let rankClass = "text-stone-400";
+            let feedback = "Oh dear! Your choices led to high cholesterol and sluggishness. Avoid deep-fried items and find more vegetables next time.";
+
+            if (gameState.score >= 500) {
+                rank = "Grand Master of Solo Culinary";
+                rankEmoji = "👑";
+                rankClass = "text-yellow-400";
+                feedback = "Outstanding! You displayed immense speed and stellar health awareness, creating historical Solo dishes with absolute premium choices!";
+            } else if (gameState.score >= 250) {
+                rank = "Healthy Explorer";
+                rankEmoji = "🏃‍♂️";
+                rankClass = "text-emerald-400";
+                feedback = "Wonderful job! You enjoy Solo's traditional dishes and understand health balances. A few deep fried sidetracks occurred but you balanced nicely.";
+            }
+
+            document.getElementById("gameover-emoji").textContent = rankEmoji;
+            document.getElementById("gameover-title").textContent = timeUp ? "Market Closed!" : "Out of Health!";
+            document.getElementById("gameover-rank").textContent = `Rank: ${rank}`;
+            document.getElementById("gameover-rank").className = `text-xs uppercase tracking-widest font-bold mb-4 ${rankClass}`;
+            document.getElementById("gameover-score").textContent = gameState.score;
+            document.getElementById("gameover-recipes").textContent = gameState.recipesCompleted;
+            document.getElementById("gameover-summary").textContent = feedback;
+
+            document.getElementById("screen-gameover").style.display = "flex";
+        }
+
+        // MAIN ANIMATION RENDER LOOP
+        function gameLoop(timestamp) {
+            if (!gameState.running) return;
+
+            // CLEAR CANVAS
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // SPAWN LOGIC
+            if (timestamp - gameState.lastSpawnTime > gameState.spawnInterval) {
+                gameState.items.push(new GameItem());
+                gameState.lastSpawnTime = timestamp;
+            }
+
+            // UPDATE & DRAW PARTICLES
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) {
+                    gameState.particles.splice(i, 1);
+                }
+            }
+
+            // UPDATE & DRAW FLOATING ITEMS
+            for (let i = gameState.items.length - 1; i >= 0; i--) {
+                const item = gameState.items[i];
+                item.update();
+                item.draw();
+
+                // If item passes boundaries without collection
+                if (item.isOffscreen()) {
+                    gameState.items.splice(i, 1);
+                }
+            }
+
+            // Loop back frame request
+            requestAnimationFrame(gameLoop);
+        }
+
+        // BUTTON LISTENERS & INTERACTION SETUP
+        document.getElementById("btn-start-game").addEventListener("click", startGame);
+        document.getElementById("btn-restart").addEventListener("click", startGame);
+
+        // Tutorial Modal controls
+        const tutModal = document.getElementById("modal-tutorial");
+        document.getElementById("btn-tutorial").addEventListener("click", () => {
+            tutModal.style.display = "flex";
+        });
+        document.getElementById("btn-close-tutorial").addEventListener("click", () => {
+            tutModal.style.display = "none";
+        });
+        document.getElementById("btn-tutorial-ok").addEventListener("click", () => {
+            tutModal.style.display = "none";
+            AudioEngine.init(); // Warm audio context on click helper
+        });
+    </script>
+</body>
+</html>
